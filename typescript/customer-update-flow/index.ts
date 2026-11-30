@@ -20,7 +20,7 @@ const customers: Customer[] = [
 ];
 
 const payload: UpdatePayload = {
-  externalId: "02002",
+  externalId: "02001",
   email: " NEW@MAIL.SE ",
   city: "Gothenburg",
 };
@@ -34,6 +34,12 @@ interface Customer {
     country: string;
   };
 }
+
+type CustomerState = {
+  loading: boolean;
+  customer: Customer | null;
+  message: string | null;
+};
 
 type UpdatePayload = {
   externalId: string;
@@ -138,15 +144,37 @@ async function sendCustomerToApi(customer: Customer): Promise<Customer> {
     throw error;
   }
 }
-async function run() {
+async function run(
+  customers: Customer[],
+  payload: UpdatePayload,
+): Promise<CustomerState> {
   try {
-    const result = await saveCustomer(customers, payload);
-    console.log(result);
+    const resultCustomer = await saveCustomer(customers, payload);
+    const loadingState = customers;
+
+    if (resultCustomer.success) {
+      return {
+        loading: false,
+        customer: resultCustomer.customer ?? null,
+        message: resultCustomer.message ?? null,
+      };
+    } else {
+      return {
+        loading: false,
+        customer: null,
+        message: null,
+      };
+    }
   } catch (error) {
     if (error instanceof Error) {
-      console.error(error.message);
+      return { loading: false, customer: null, message: error.message ?? null };
     }
+    return {
+      loading: false,
+      customer: null,
+      message: "Client could not be saved",
+    };
   }
 }
 
-run();
+run(customers, payload);
