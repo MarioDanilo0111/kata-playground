@@ -148,33 +148,39 @@ async function run(
   customers: Customer[],
   payload: UpdatePayload,
 ): Promise<CustomerState> {
+  let loadingRender: CustomerState = {
+    loading: true,
+    customer: null,
+    message: null,
+  };
+
   try {
     const resultCustomer = await saveCustomer(customers, payload);
-    const loadingState = customers;
 
     if (resultCustomer.success) {
-      return {
-        loading: false,
+      loadingRender = {
+        ...loadingRender,
         customer: resultCustomer.customer ?? null,
         message: resultCustomer.message ?? null,
       };
     } else {
-      return {
-        loading: false,
-        customer: null,
-        message: null,
+      loadingRender = {
+        ...loadingRender,
+        message: resultCustomer.message ?? null,
       };
     }
   } catch (error) {
-    if (error instanceof Error) {
-      return { loading: false, customer: null, message: error.message ?? null };
-    }
-    return {
-      loading: false,
-      customer: null,
+    loadingRender = {
+      ...loadingRender,
       message: "Client could not be saved",
     };
+    if (error instanceof Error) {
+      loadingRender = { ...loadingRender, message: error.message ?? null };
+    }
+  } finally {
+    loadingRender = { ...loadingRender };
   }
+  return loadingRender;
 }
 
 run(customers, payload);
