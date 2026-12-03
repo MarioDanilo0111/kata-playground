@@ -30,3 +30,6 @@ build/
 
 # Misc
 *.swp
+
+node_modules/
+/kata-playground/typescript/customer-update-flow/node_modules

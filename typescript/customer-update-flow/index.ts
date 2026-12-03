@@ -21,7 +21,7 @@ const customers: Customer[] = [
 
 const payload: UpdatePayload = {
   externalId: "02001",
-  email: " NEW@MAIL.SE ",
+  //email: " NEW@MAIL.SE ",
   city: "Gothenburg",
 };
 
@@ -153,6 +153,8 @@ async function run(
     customer: null,
     message: null,
   };
+  //simulating state
+  console.log("Process is initialized");
 
   try {
     const resultCustomer = await saveCustomer(customers, payload);
@@ -170,15 +172,21 @@ async function run(
       };
     }
   } catch (error) {
-    loadingRender = {
-      ...loadingRender,
-      message: "Client could not be saved",
-    };
     if (error instanceof Error) {
-      loadingRender = { ...loadingRender, message: error.message ?? null };
+      loadingRender = {
+        ...loadingRender,
+        message: error.message ?? null,
+      };
+    } else {
+      loadingRender = {
+        ...loadingRender,
+        message: "Client could not be saved",
+      };
     }
+    console.log("Execution stopped");
   } finally {
-    loadingRender = { ...loadingRender };
+    loadingRender = { ...loadingRender, loading: false };
+    console.log("Process has finalised");
   }
   return loadingRender;
 }
