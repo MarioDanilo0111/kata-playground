@@ -1,7 +1,7 @@
-const customers: Customer[] = [
+export const customers: Customer[] = [
   {
-    externalId: "2001",
-    email: "a@test.se",
+    externalId: "02001",
+    email: "NEW@MAIL.SE",
     active: true,
     address: {
       city: "Stockholm",
@@ -19,13 +19,14 @@ const customers: Customer[] = [
   },
 ];
 
-const payload: UpdatePayload = {
+export const payload: UpdatePayload = {
   externalId: "02001",
-  //email: " NEW@MAIL.SE ",
+  email: " NEW@MAIL.SE ",
   city: "Gothenburg",
+  country: " Sweden  ",
 };
 
-interface Customer {
+export interface Customer {
   externalId: string;
   email: string;
   active: boolean;
@@ -41,7 +42,7 @@ type CustomerState = {
   message: string | null;
 };
 
-type UpdatePayload = {
+export type UpdatePayload = {
   externalId: string;
   email?: string;
   city?: string;
@@ -54,7 +55,7 @@ type UpdateResponse = {
   message?: string;
 };
 
-function updateCustomer(
+export function updateCustomer(
   customers: Customer[],
   payload: UpdatePayload,
 ): Customer | null {
@@ -65,9 +66,9 @@ function updateCustomer(
     throw new Error("Customer external Id not valid");
   }
 
-  const id = Number(payload.externalId);
+  // const id = Number(payload.externalId);
 
-  if (Number.isNaN(id)) {
+  if (Number.isNaN(Number(payload.externalId))) {
     throw new Error("Id type not a valid Number");
   }
 
@@ -85,7 +86,16 @@ function updateCustomer(
     throw new Error("City input value is not valid");
   }
 
-  const customer = customers.find((item) => Number(item.externalId) === id);
+  if (
+    payload.country !== undefined &&
+    (typeof payload.country !== "string" || payload.country.trim() === "")
+  ) {
+    throw new Error("Country input value is not valid");
+  }
+
+  const customer = customers.find(
+    (item) => item.externalId === payload.externalId,
+  );
 
   if (!customer) {
     return null;
@@ -100,6 +110,9 @@ function updateCustomer(
       ...customer.address,
       ...(payload.city !== undefined && {
         city: payload.city.trim(),
+      }),
+      ...(payload.country !== undefined && {
+        country: payload.country.trim(),
       }),
     },
   };
@@ -188,6 +201,8 @@ async function run(
     loadingRender = { ...loadingRender, loading: false };
     console.log("Process has finalised");
   }
+
+  console.log(loadingRender);
   return loadingRender;
 }
 
